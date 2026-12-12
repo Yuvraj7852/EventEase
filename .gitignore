@@ -27,9 +27,6 @@ secrets/
 # OS files
 .DS_Store
 Thumbs.db
-backend/src/main/resources/application.properties
 
-# Local application configuration
 
-# Local application configuration
-backend/src/main/resources/application.properties
+
