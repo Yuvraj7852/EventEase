@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+/* Design tokens: every colour and font used by the app is named here once. */
+@theme {
+  --font-display: "Bricolage Grotesque", sans-serif;
+  --font-body: "DM Sans", sans-serif;
+
+  --color-paper: #f6f1e7;
+  --color-card: #fffdf8;
+  --color-ink: #1c1917;
+  --color-muted: #6b645c;
+  --color-line: #ddd3c2;
+  --color-brand: #c2410c;
+  --color-brand-dark: #9a3412;
+  --color-on-brand: #fff7ed;
+  --color-good: #166534;
+  --color-good-soft: #dcfce7;
+  --color-bad: #b91c1c;
+  --color-bad-soft: #fee2e2;
+}
+
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full bg-brand px-5 text-sm font-bold text-on-brand transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-outline {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-ink px-5 text-sm font-bold text-ink transition hover:bg-ink hover:text-paper disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .field {
+    @apply min-h-11 w-full rounded-lg border border-line bg-card px-3 text-base text-ink outline-none focus:border-brand;
+  }
+  .label {
+    @apply mb-1 block text-xs font-bold tracking-wide text-muted uppercase;
+  }
+  .card {
+    @apply rounded-2xl border border-line bg-card p-5;
+  }
+  .notice-good {
+    @apply rounded-lg bg-good-soft px-3 py-2 text-sm text-good;
+  }
+  .notice-bad {
+    @apply rounded-lg bg-bad-soft px-3 py-2 text-sm text-bad;
+  }
+}

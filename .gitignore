@@ -1,0 +1,35 @@
+# IntelliJ
+.idea/
+*.iml
+
+# Java / Maven
+backend/target/
+*.class
+
+# React / Node
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+application-local.properties
+application-prod.properties
+secrets/
+*.pem
+*.key
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+backend/src/main/resources/application.properties
+
+# Local application configuration
+
+# Local application configuration
+backend/src/main/resources/application.properties
