@@ -5,9 +5,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.incubyte.ticketbooking.entity.Event;
 import com.incubyte.ticketbooking.entity.Role;
 import com.incubyte.ticketbooking.entity.User;
+import com.incubyte.ticketbooking.repository.AppSettingRepository;
 import com.incubyte.ticketbooking.repository.BookingAuditRepository;
 import com.incubyte.ticketbooking.repository.BookingRepository;
 import com.incubyte.ticketbooking.repository.EventRepository;
+import com.incubyte.ticketbooking.repository.PaymentRepository;
+import com.incubyte.ticketbooking.repository.TicketRepository;
+import com.incubyte.ticketbooking.repository.TicketScanLogRepository;
 import com.incubyte.ticketbooking.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,14 +50,26 @@ abstract class IntegrationTestBase {
     @Autowired
     protected BookingAuditRepository bookingAuditRepository;
     @Autowired
+    protected AppSettingRepository appSettingRepository;
+    @Autowired
+    protected PaymentRepository paymentRepository;
+    @Autowired
+    protected TicketRepository ticketRepository;
+    @Autowired
+    protected TicketScanLogRepository ticketScanLogRepository;
+    @Autowired
     protected PasswordEncoder passwordEncoder;
 
     @BeforeEach
     void cleanDatabase() {
+        ticketScanLogRepository.deleteAll();
+        ticketRepository.deleteAll();
+        paymentRepository.deleteAll();
         bookingAuditRepository.deleteAll();
         bookingRepository.deleteAll();
         eventRepository.deleteAll();
         userRepository.deleteAll();
+        appSettingRepository.deleteAll();
     }
 
     protected String toJson(Object value) throws Exception {

@@ -28,7 +28,7 @@ public class BookingAudit {
     private Booking booking;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
+    @Column(nullable = false, length = 30)
     private AuditAction action;
 
     @Column(name = "performed_by", nullable = false, length = 150)

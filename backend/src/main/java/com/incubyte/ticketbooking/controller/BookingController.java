@@ -43,6 +43,11 @@ public class BookingController {
         return bookingService.getMyBookings(authentication.getName());
     }
 
+    @GetMapping("/{id}")
+    public BookingResponse getMyBooking(Authentication authentication, @PathVariable Long id) {
+        return bookingService.getMyBooking(authentication.getName(), id);
+    }
+
     @PostMapping("/{id}/cancel")
     public BookingResponse cancelBooking(Authentication authentication, @PathVariable Long id) {
         return bookingService.cancelBooking(authentication.getName(), id);

@@ -37,13 +37,14 @@ public class EventController {
     public PageResponse<EventResponse> searchUpcomingEvents(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String venue,
+            @RequestParam(required = false) String category,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to,
             @RequestParam(required = false) BigDecimal minPrice,
             @RequestParam(required = false) BigDecimal maxPrice,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        return eventService.searchUpcomingEvents(keyword, venue, from, to, minPrice, maxPrice, page, size);
+        return eventService.searchUpcomingEvents(keyword, venue, category, from, to, minPrice, maxPrice, page, size);
     }
 
     @GetMapping("/{id}")

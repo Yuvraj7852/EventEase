@@ -1,20 +1,22 @@
 @import "tailwindcss";
 
-/* Design tokens: every colour and font used by the app is named here once. */
+/* Enterprise Design System Tokens */
 @theme {
   --font-display: "Bricolage Grotesque", sans-serif;
   --font-body: "DM Sans", sans-serif;
 
-  --color-paper: #f6f1e7;
-  --color-card: #fffdf8;
-  --color-ink: #1c1917;
-  --color-muted: #6b645c;
-  --color-line: #ddd3c2;
+  --color-paper: #f8f6f2;
+  --color-card: #ffffff;
+  --color-ink: #18181b;
+  --color-muted: #57534e;
+  --color-line: #e4ded3;
   --color-brand: #c2410c;
   --color-brand-dark: #9a3412;
   --color-on-brand: #fff7ed;
-  --color-good: #166534;
+  --color-good: #15803d;
   --color-good-soft: #dcfce7;
+  --color-warn: #b45309;
+  --color-warn-soft: #fef3c7;
   --color-bad: #b91c1c;
   --color-bad-soft: #fee2e2;
 }
@@ -24,35 +26,69 @@ body {
   background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
 }
 
 h1,
 h2,
-h3 {
+h3,
+h4 {
   font-family: var(--font-display);
   letter-spacing: -0.02em;
 }
 
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
 @layer components {
   .btn {
-    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full bg-brand px-5 text-sm font-bold text-on-brand transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-bold text-on-brand shadow-xs transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-dark {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-ink px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-outline {
-    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-ink px-5 text-sm font-bold text-ink transition hover:bg-ink hover:text-paper disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-line bg-card px-4 py-2.5 text-sm font-bold text-ink transition hover:border-ink hover:bg-paper disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-danger {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-bad/30 bg-bad-soft px-4 py-2.5 text-sm font-bold text-bad transition hover:bg-bad hover:text-white disabled:cursor-not-allowed disabled:opacity-50;
   }
   .field {
-    @apply min-h-11 w-full rounded-lg border border-line bg-card px-3 text-base text-ink outline-none focus:border-brand;
+    @apply min-h-11 w-full rounded-xl border border-line bg-card px-3.5 py-2 text-sm text-ink outline-none transition placeholder:text-muted/60 focus:border-brand focus:ring-2 focus:ring-brand/15;
   }
   .label {
-    @apply mb-1 block text-xs font-bold tracking-wide text-muted uppercase;
+    @apply mb-1.5 block text-[11px] font-bold tracking-wider text-muted uppercase;
   }
   .card {
-    @apply rounded-2xl border border-line bg-card p-5;
+    @apply rounded-2xl border border-line bg-card p-5 shadow-2xs;
   }
   .notice-good {
-    @apply rounded-lg bg-good-soft px-3 py-2 text-sm text-good;
+    @apply rounded-xl border border-good/20 bg-good-soft px-3.5 py-2.5 text-sm font-medium text-good;
+  }
+  .notice-warn {
+    @apply rounded-xl border border-warn/20 bg-warn-soft px-3.5 py-2.5 text-sm font-medium text-warn;
   }
   .notice-bad {
-    @apply rounded-lg bg-bad-soft px-3 py-2 text-sm text-bad;
+    @apply rounded-xl border border-bad/20 bg-bad-soft px-3.5 py-2.5 text-sm font-medium text-bad;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .ticket-print-card {
+    border: 2px solid #000000 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 }

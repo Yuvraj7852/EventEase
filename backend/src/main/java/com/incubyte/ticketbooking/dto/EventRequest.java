@@ -35,5 +35,16 @@ public record EventRequest(
 
         @NotNull(message = "Total seats is required")
         @Min(value = 1, message = "Total seats must be at least 1")
-        Integer totalSeats) {
+        Integer totalSeats,
+
+        @Size(max = 60, message = "Category must be at most 60 characters")
+        String category,
+
+        @Size(max = 500, message = "Image URL must be at most 500 characters")
+        String imageUrl) {
+
+    public EventRequest(String title, String description, String venue,
+                        LocalDateTime startTime, BigDecimal price, Integer totalSeats) {
+        this(title, description, venue, startTime, price, totalSeats, null, null);
+    }
 }

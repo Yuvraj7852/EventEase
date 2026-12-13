@@ -43,11 +43,22 @@ public class Event {
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
+    @Column(length = 60)
+    private String category;
+
+    @Column(name = "image_url", length = 500)
+    private String imageUrl;
+
     public Event() {
     }
 
     public Event(String title, String description, String venue, LocalDateTime startTime,
                  BigDecimal price, int totalSeats, LocalDateTime createdAt) {
+        this(title, description, venue, startTime, price, totalSeats, createdAt, "GENERAL", null);
+    }
+
+    public Event(String title, String description, String venue, LocalDateTime startTime,
+                 BigDecimal price, int totalSeats, LocalDateTime createdAt, String category, String imageUrl) {
         this.title = title;
         this.description = description;
         this.venue = venue;
@@ -56,6 +67,8 @@ public class Event {
         this.totalSeats = totalSeats;
         this.availableSeats = totalSeats;
         this.createdAt = createdAt;
+        this.category = (category == null || category.isBlank()) ? "GENERAL" : category.trim().toUpperCase();
+        this.imageUrl = (imageUrl == null || imageUrl.isBlank()) ? null : imageUrl.trim();
     }
 
     public boolean hasStarted(LocalDateTime now) {
@@ -134,5 +147,21 @@ public class Event {
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    public String getCategory() {
+        return category == null || category.isBlank() ? "GENERAL" : category;
+    }
+
+    public void setCategory(String category) {
+        this.category = (category == null || category.isBlank()) ? "GENERAL" : category.trim().toUpperCase();
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = (imageUrl == null || imageUrl.isBlank()) ? null : imageUrl.trim();
     }
 }

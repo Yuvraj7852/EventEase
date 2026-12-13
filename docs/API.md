@@ -7,51 +7,41 @@ Errors always look like: `{ "status": 409, "error": "Conflict", "message": "..."
 |---|---|---|---|---|
 | POST | `/api/auth/register` | anyone | Create a USER account | 201 |
 | POST | `/api/auth/login` | anyone | Get a JWT | 200 |
-| GET | `/api/events` | anyone | Search upcoming events | 200 |
+| GET | `/api/events` | anyone | Search upcoming events (`keyword`, `venue`, `category`, `from`, `to`, `minPrice`, `maxPrice`, `page`, `size`) | 200 |
 | GET | `/api/events/{id}` | anyone | One event | 200 |
 | POST | `/api/events` | ADMIN | Create event | 201 |
-| PUT | `/api/events/{id}` | ADMIN | Update details and price (not seats) | 200 |
+| PUT | `/api/events/{id}` | ADMIN | Update details, category, and price (not seats) | 200 |
 | DELETE | `/api/events/{id}` | ADMIN | Delete (only if it has no bookings) | 204 |
 | PATCH | `/api/admin/events/{id}/capacity` | ADMIN | Increase total seats | 200 |
-| GET | `/api/admin/events/{id}/stats` | ADMIN | Tickets sold, revenue | 200 |
-| POST | `/api/bookings` | logged in | Book tickets (needs `Idempotency-Key` header) | 201 |
+| GET | `/api/admin/events` | ADMIN | List all events for admin dashboard | 200 |
+| GET | `/api/admin/events/{id}/stats` | ADMIN | Tickets sold, check-in count, revenue | 200 |
+| POST | `/api/bookings` | logged in | Book tickets (needs `Idempotency-Key` header; `paymentMethod`: `UPI`, `CASH`, or `RAZORPAY`) | 201 |
 | GET | `/api/bookings/me` | logged in | My bookings | 200 |
-| POST | `/api/bookings/{id}/cancel` | owner | Cancel a booking | 200 |
+| GET | `/api/bookings/{id}` | owner or ADMIN | Single booking details | 200 |
+| POST | `/api/bookings/{id}/cancel` | owner | Cancel a booking & release seats | 200 |
 | GET | `/api/bookings/{id}/history` | owner or ADMIN | Audit history | 200 |
-
-## Search parameters (`GET /api/events`)
-
-`keyword`, `venue`, `from`, `to` (ISO date-time, e.g. `2027-03-20T00:00:00`), `minPrice`,
-`maxPrice`, `page` (default 0), `size` (default 10, max 50). Results are sorted by start time.
-
-## Examples
-
-```bash
-# Register
-curl -X POST localhost:8080/api/auth/register -H "Content-Type: application/json" \
-  -d '{"name":"Asha","email":"asha@example.com","password":"secret123"}'
-
-# Log in (copy the token from the response)
-curl -X POST localhost:8080/api/auth/login -H "Content-Type: application/json" \
-  -d '{"email":"asha@example.com","password":"secret123"}'
-
-# Create an event (admin token)
-curl -X POST localhost:8080/api/events -H "Authorization: Bearer $ADMIN_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"title":"Rock Night","description":"Live bands","venue":"Pune","startTime":"2027-03-20T19:30:00","price":"500.00","totalSeats":100}'
-
-# Book 2 tickets
-curl -X POST localhost:8080/api/bookings -H "Authorization: Bearer $TOKEN" \
-  -H "Idempotency-Key: 3f1c9a52-7d2e-4a6b-9c1d-000000000001" -H "Content-Type: application/json" \
-  -d '{"eventId":1,"quantity":2}'
-```
-
-## Status codes used
-
-| Code | Meaning here |
-|---|---|
-| 400 | Invalid input, missing `Idempotency-Key`, event already started |
-| 401 | Not logged in, bad token, wrong email or password |
-| 403 | Logged in but not allowed (not admin, or not your booking) |
-| 404 | Event or booking not found |
-| 409 | Not enough seats, email already used, already cancelled, key reused for a different request, event has bookings |
+| GET | `/api/payments/config` | anyone | Enabled payment methods (`upiEnabled`, `cashEnabled`, `gatewayEnabled`), UPI ID & payee name | 200 |
+| GET | `/api/payments/me` | logged in | Current user's full payment transaction history | 200 |
+| GET | `/api/bookings/{id}/payments` | owner or ADMIN | Payment attempts for a booking | 200 |
+| POST | `/api/bookings/{id}/payment` | owner | Submit 12-digit UPI UTR for manual verification (`PENDING_VERIFICATION`) | 200 |
+| POST | `/api/bookings/{id}/payment/retry` | owner | Retry or switch payment method while booking is pending | 200 |
+| POST | `/api/bookings/{id}/payment/gateway/order` | owner | Create Razorpay order on server | 200 |
+| POST | `/api/bookings/{id}/payment/gateway/verify` | owner | Verify Razorpay HMAC signature & issue tickets | 200 |
+| POST | `/api/payments/webhook/razorpay` | Razorpay | Verified server-to-server webhook (`X-Razorpay-Signature`) | 200 |
+| GET | `/api/bookings/{id}/ticket` | owner or ADMIN | Confirmed booking with list of individual QR tickets & signatures | 200 |
+| GET | `/api/admin/dashboard/overview` | ADMIN | Complete dashboard KPIs, verified revenue, event stats, recent bookings/payments/scans | 200 |
+| GET | `/api/admin/users` | ADMIN | Paginated user list | 200 |
+| PATCH | `/api/admin/users/{id}/role` | ADMIN | Update user role (`USER`, `STAFF`, `ADMIN`) | 200 |
+| GET | `/api/admin/bookings` | ADMIN | Paged bookings (`status`, `paymentMethod`, `search`, `page`, `size`) | 200 |
+| GET | `/api/admin/payments` | ADMIN | Paged payment transactions (`status`, `paymentMethod`, `page`, `size`) | 200 |
+| GET | `/api/admin/bookings/pending-count` | ADMIN | Pending / needs-action booking counts | 200 |
+| POST | `/api/admin/bookings/{id}/approve` | ADMIN | Approve submitted UPI payment & issue individual tickets | 200 |
+| POST | `/api/admin/bookings/{id}/reject` | ADMIN | Reject pending payment & release seats (`{ reason }`) | 200 |
+| POST | `/api/admin/bookings/{id}/cash-received` | ADMIN | Confirm cash collected & issue individual tickets | 200 |
+| POST | `/api/admin/bookings/{id}/refunded` | ADMIN | Mark manual refund completed for cancelled paid booking | 200 |
+| GET | `/api/admin/settings/payment` | ADMIN | Get UPI ID, payee name, and UPI/Cash toggle settings | 200 |
+| PUT | `/api/admin/settings/payment` | ADMIN | Update UPI ID, payee name, `upiEnabled`, `cashEnabled` | 200 |
+| GET | `/api/admin/tickets/{ticketCode}` | ADMIN or STAFF | Verify single ticket (`?eventId=&sig=`) | 200 |
+| POST | `/api/admin/tickets/{ticketCode}/check-in` | ADMIN or STAFF | Mark single ticket checked in once (`?eventId=&sig=`) | 200 |
+| POST | `/api/admin/tickets/scan` | ADMIN or STAFF | Unified gate scan & atomic single-ticket check-in | 200 |
+| GET | `/api/admin/scans` | ADMIN | Paginated gate scan audit log | 200 |
