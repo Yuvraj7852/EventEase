@@ -7,11 +7,15 @@ import com.incubyte.ticketbooking.dto.EventUpdateRequest;
 import com.incubyte.ticketbooking.dto.PageResponse;
 import com.incubyte.ticketbooking.entity.BookingStatus;
 import com.incubyte.ticketbooking.entity.Event;
+import com.incubyte.ticketbooking.entity.PaymentStatus;
+import com.incubyte.ticketbooking.entity.TicketStatus;
 import com.incubyte.ticketbooking.exception.BadRequestException;
 import com.incubyte.ticketbooking.exception.ConflictException;
 import com.incubyte.ticketbooking.exception.ResourceNotFoundException;
 import com.incubyte.ticketbooking.repository.BookingRepository;
 import com.incubyte.ticketbooking.repository.EventRepository;
+import com.incubyte.ticketbooking.repository.TicketRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -31,18 +35,34 @@ public class EventService {
 
     private final EventRepository eventRepository;
     private final BookingRepository bookingRepository;
+    private final TicketRepository ticketRepository;
     private final Clock clock;
 
     public EventService(EventRepository eventRepository, BookingRepository bookingRepository, Clock clock) {
+        this(eventRepository, bookingRepository, null, clock);
+    }
+
+    @Autowired
+    public EventService(EventRepository eventRepository, BookingRepository bookingRepository,
+                        TicketRepository ticketRepository, Clock clock) {
         this.eventRepository = eventRepository;
         this.bookingRepository = bookingRepository;
+        this.ticketRepository = ticketRepository;
         this.clock = clock;
     }
 
     @Transactional
     public EventResponse createEvent(EventRequest request) {
-        Event event = new Event(request.title().trim(), request.description(), request.venue().trim(),
-                request.startTime(), request.price(), request.totalSeats(), LocalDateTime.now(clock));
+        Event event = new Event(
+                request.title().trim(),
+                request.description(),
+                request.venue().trim(),
+                request.startTime(),
+                request.price(),
+                request.totalSeats(),
+                LocalDateTime.now(clock),
+                request.category(),
+                request.imageUrl());
         return EventResponse.from(eventRepository.save(event));
     }
 
@@ -55,6 +75,12 @@ public class EventService {
         event.setVenue(request.venue().trim());
         event.setStartTime(request.startTime());
         event.setPrice(request.price());
+        if (request.category() != null) {
+            event.setCategory(request.category());
+        }
+        if (request.imageUrl() != null) {
+            event.setImageUrl(request.imageUrl());
+        }
         return EventResponse.from(event);
     }
 
@@ -86,6 +112,7 @@ public class EventService {
 
     @Transactional(readOnly = true)
     public PageResponse<EventResponse> searchUpcomingEvents(String keyword, String venue,
+                                                            String category,
                                                             LocalDateTime fromTime, LocalDateTime toTime,
                                                             BigDecimal minPrice, BigDecimal maxPrice,
                                                             int page, int size) {
@@ -96,13 +123,26 @@ public class EventService {
             throw new BadRequestException("Minimum price cannot be greater than maximum price");
         }
         Pageable pageable = PageRequest.of(page, Math.min(size, MAX_PAGE_SIZE), Sort.by("startTime").ascending());
+        String cleanCategory = (category == null || category.isBlank() || "ALL".equalsIgnoreCase(category.trim()))
+                ? null
+                : category.trim();
 
         Page<Event> result = eventRepository.searchUpcoming(LocalDateTime.now(clock),
-                toLikePattern(keyword), toLikePattern(venue), fromTime, toTime, minPrice, maxPrice, pageable);
+                toLikePattern(keyword), toLikePattern(venue), cleanCategory,
+                fromTime, toTime, minPrice, maxPrice, pageable);
 
         List<EventResponse> content = result.getContent().stream().map(EventResponse::from).toList();
         return new PageResponse<>(content, result.getNumber(), result.getSize(),
                 result.getTotalElements(), result.getTotalPages());
+    }
+
+    // Preserved 8-arg overload for existing unit tests.
+    @Transactional(readOnly = true)
+    public PageResponse<EventResponse> searchUpcomingEvents(String keyword, String venue,
+                                                            LocalDateTime fromTime, LocalDateTime toTime,
+                                                            BigDecimal minPrice, BigDecimal maxPrice,
+                                                            int page, int size) {
+        return searchUpcomingEvents(keyword, venue, null, fromTime, toTime, minPrice, maxPrice, page, size);
     }
 
     @Transactional(readOnly = true)
@@ -112,8 +152,15 @@ public class EventService {
         long confirmedBookings = bookingRepository.countByEventIdAndStatus(eventId, BookingStatus.CONFIRMED);
         long cancelledBookings = bookingRepository.countByEventIdAndStatus(eventId, BookingStatus.CANCELLED);
         BigDecimal revenue = bookingRepository.sumTotalAmountByEventAndStatus(eventId, BookingStatus.CONFIRMED);
+        long checkedInTickets = ticketRepository != null
+                ? ticketRepository.countByEventIdAndStatus(eventId, TicketStatus.USED)
+                : 0L;
+        long activeTickets = ticketRepository != null
+                ? ticketRepository.countByEventIdAndStatus(eventId, TicketStatus.ACTIVE)
+                : 0L;
         return new EventStatsResponse(event.getId(), event.getTitle(), event.getTotalSeats(),
-                event.getAvailableSeats(), ticketsSold, confirmedBookings, cancelledBookings, revenue);
+                event.getAvailableSeats(), ticketsSold, confirmedBookings, cancelledBookings,
+                revenue, checkedInTickets, activeTickets);
     }
 
     // null or blank -> "%" (match everything); "rock" -> "%rock%"

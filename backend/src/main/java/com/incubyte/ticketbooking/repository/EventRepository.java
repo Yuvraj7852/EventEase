@@ -11,6 +11,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 public interface EventRepository extends JpaRepository<Event, Long> {
@@ -24,8 +25,9 @@ public interface EventRepository extends JpaRepository<Event, Long> {
     @Query("""
             select e from Event e
             where e.startTime > :now
-              and (lower(e.title) like :keyword or lower(e.description) like :keyword)
+              and (lower(e.title) like :keyword or lower(coalesce(e.description, '')) like :keyword)
               and lower(e.venue) like :venue
+              and (:category is null or upper(coalesce(e.category, 'GENERAL')) = upper(:category))
               and (:fromTime is null or e.startTime >= :fromTime)
               and (:toTime is null or e.startTime <= :toTime)
               and (:minPrice is null or e.price >= :minPrice)
@@ -34,9 +36,12 @@ public interface EventRepository extends JpaRepository<Event, Long> {
     Page<Event> searchUpcoming(@Param("now") LocalDateTime now,
                                @Param("keyword") String keyword,
                                @Param("venue") String venue,
+                               @Param("category") String category,
                                @Param("fromTime") LocalDateTime fromTime,
                                @Param("toTime") LocalDateTime toTime,
                                @Param("minPrice") BigDecimal minPrice,
                                @Param("maxPrice") BigDecimal maxPrice,
                                Pageable pageable);
+
+    List<Event> findAllByOrderByStartTimeDesc();
 }
